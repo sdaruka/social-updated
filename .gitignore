@@ -3,10 +3,7 @@
 /public/hot
 /public/storage
 /public/error_log
-/bot/upload/
-/bot/upload_caster/
-/bot/**/*.zip
-/bot/**/*.tar.gz
+/bot/
 /storage/*.key
 /storage/app/private/
 /storage/app/geoip/*.mmdb
@@ -31,3 +28,4 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+*.mp4
