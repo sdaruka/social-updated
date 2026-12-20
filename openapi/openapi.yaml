@@ -1,0 +1,1040 @@
+openapi: 3.0.3
+info:
+  title: Bhumis API
+  version: 1.2.0
+  description: Public and admin API contract for core platform workflows.
+servers:
+  - url: https://bhumis.in
+    description: Production
+tags:
+  - name: Health
+  - name: Auth
+  - name: Posts
+  - name: Media
+  - name: Inbox
+  - name: Chat
+  - name: Live
+  - name: Billing
+  - name: Admin AI
+paths:
+  /api/v1/openapi:
+    get:
+      tags: [Health]
+      summary: Fetch OpenAPI contract
+      responses:
+        '200':
+          description: OpenAPI YAML
+          content:
+            text/yaml:
+              schema:
+                type: string
+  /api/v1/health:
+    get:
+      tags: [Health]
+      summary: Basic health check
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+  /api/v1/health/detailed:
+    get:
+      tags: [Health]
+      summary: Detailed health report
+      responses:
+        '200':
+          description: Detailed report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthDetailedResponse'
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login and issue API token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Auth success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/posts:
+    get:
+      tags: [Posts]
+      security:
+        - Sanctum: []
+      summary: List posts
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - in: query
+          name: platform
+          schema:
+            type: string
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [all, draft, scheduled, processing, published, failed]
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Post list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostIndexResponse'
+    post:
+      tags: [Posts]
+      security:
+        - Sanctum: []
+      summary: Create post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostUpsertRequest'
+      responses:
+        '200':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostMutationResponse'
+        '422':
+          description: Validation or compliance failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/media/import/list:
+    get:
+      tags: [Media]
+      security:
+        - Sanctum: []
+      summary: List importable social media items
+      parameters:
+        - in: query
+          name: account_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Social media item list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaImportListResponse'
+        '400':
+          description: Unsupported provider
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/inbox:
+    get:
+      tags: [Inbox]
+      security:
+        - Sanctum: []
+      summary: List inbox comments
+      parameters:
+        - in: query
+          name: platform
+          schema:
+            type: string
+        - in: query
+          name: account_id
+          schema:
+            type: integer
+        - in: query
+          name: unread_only
+          schema:
+            type: boolean
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: Inbox comments with accounts
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InboxListResponse'
+  /api/v1/inbox/ai-reply:
+    post:
+      tags: [Inbox]
+      security:
+        - Sanctum: []
+      summary: Generate AI reply suggestion for a comment body
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AiReplyRequest'
+      responses:
+        '200':
+          description: AI reply generated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AiReplyResponse'
+        '400':
+          description: AI provider failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '502':
+          description: Third-party provider rejected request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/chat/{id}/send:
+    post:
+      tags: [Chat]
+      security:
+        - Sanctum: []
+      summary: Send message in a conversation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatSendRequest'
+      responses:
+        '200':
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatSendResponse'
+        '403':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '502':
+          description: Upstream policy/provider failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/live/capabilities:
+    get:
+      tags: [Live]
+      security:
+        - Sanctum: []
+      summary: Get live provider capabilities
+      parameters:
+        - in: query
+          name: account_id
+          required: false
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Capability report
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LiveCapabilitiesResponse'
+  /api/v1/live/tiktok-rtmp:
+    put:
+      tags: [Live]
+      security:
+        - Sanctum: []
+      summary: Save manual TikTok RTMP credentials
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TikTokRtmpRequest'
+      responses:
+        '200':
+          description: Credentials saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TikTokRtmpResponse'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/invoices:
+    get:
+      tags: [Billing]
+      security:
+        - Sanctum: []
+      summary: List invoices
+      responses:
+        '200':
+          description: Invoices list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InvoiceListResponse'
+  /api/v1/transactions:
+    get:
+      tags: [Billing]
+      security:
+        - Sanctum: []
+      summary: List transactions
+      responses:
+        '200':
+          description: Transactions list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TransactionListResponse'
+  /api/v1/admin/ai-settings:
+    get:
+      tags: [Admin AI]
+      security:
+        - Sanctum: []
+      summary: List AI provider configurations
+      responses:
+        '200':
+          description: Provider settings
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AISettingsIndexResponse'
+    post:
+      tags: [Admin AI]
+      security:
+        - Sanctum: []
+      summary: Save AI provider configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AISettingsUpdateRequest'
+      responses:
+        '200':
+          description: Saved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessEnvelope'
+        '422':
+          description: Validation failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/admin/ai-settings/toggle:
+    post:
+      tags: [Admin AI]
+      security:
+        - Sanctum: []
+      summary: Toggle active AI provider
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AISettingsToggleRequest'
+      responses:
+        '200':
+          description: Toggled
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AISettingsToggleResponse'
+        '400':
+          description: Toggle failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /api/v1/admin/ai-settings/test:
+    post:
+      tags: [Admin AI]
+      security:
+        - Sanctum: []
+      summary: Test AI provider connectivity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AISettingsTestRequest'
+      responses:
+        '200':
+          description: Connectivity test result
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AISettingsTestSuccessResponse'
+                  - $ref: '#/components/schemas/ErrorEnvelope'
+components:
+  securitySchemes:
+    Sanctum:
+      type: http
+      scheme: bearer
+      bearerFormat: API Token
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          nullable: true
+          oneOf:
+            - type: object
+              additionalProperties: true
+            - type: array
+              items:
+                type: object
+                additionalProperties: true
+        message:
+          type: string
+          nullable: true
+          example: OK
+    PaginatedEnvelope:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+            meta:
+              $ref: '#/components/schemas/PaginationMeta'
+    ErrorEnvelope:
+      type: object
+      required: [success, error, error_code, retryable]
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: string
+          example: Provider not supported.
+        error_code:
+          type: string
+          example: THIRD_PARTY_UNSUPPORTED
+        provider:
+          type: string
+          nullable: true
+          example: linkedin
+        retryable:
+          type: boolean
+          example: false
+        details:
+          type: object
+          additionalProperties: true
+    PaginationMeta:
+      type: object
+      properties:
+        current_page:
+          type: integer
+          example: 1
+        last_page:
+          type: integer
+          example: 1
+        per_page:
+          type: integer
+          nullable: true
+          example: 20
+        total:
+          type: integer
+          example: 0
+    HealthResponse:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: ok
+    HealthDetailedResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              additionalProperties: true
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        device_name:
+          type: string
+          nullable: true
+    LoginResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                user:
+                  type: object
+                  additionalProperties: true
+                token:
+                  type: string
+    PostUpsertRequest:
+      type: object
+      properties:
+        platform_accounts:
+          type: array
+          items:
+            type: integer
+        title:
+          type: string
+          nullable: true
+          maxLength: 255
+        content:
+          type: string
+          nullable: true
+        hashtags:
+          type: string
+          nullable: true
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        media:
+          type: array
+          items:
+            type: integer
+        versions:
+          type: object
+          additionalProperties: true
+        status:
+          type: string
+          enum: [draft, scheduled, processing]
+    PostResource:
+      type: object
+      properties:
+        id: { type: integer }
+        user_id: { type: integer }
+        status: { type: string }
+        scheduled_at:
+          type: string
+          format: date-time
+          nullable: true
+        platforms:
+          type: array
+          items: { type: string }
+        platform_accounts:
+          type: array
+          items: { type: integer }
+        title:
+          type: string
+          nullable: true
+        computed_title:
+          type: string
+          nullable: true
+        content:
+          oneOf:
+            - type: string
+            - type: object
+            - type: array
+            - type: 'null'
+        hashtags:
+          type: string
+          nullable: true
+        versions:
+          type: object
+          additionalProperties: true
+        results:
+          type: object
+          additionalProperties: true
+        thumbnail_url:
+          type: string
+          nullable: true
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaResource'
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    MediaResource:
+      type: object
+      additionalProperties: true
+    PostIndexResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/PostResource'
+            accounts:
+              type: object
+              additionalProperties:
+                $ref: '#/components/schemas/SocialAccountLite'
+            meta:
+              $ref: '#/components/schemas/PaginationMeta'
+    PostMutationResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            message:
+              type: string
+            post:
+              $ref: '#/components/schemas/PostResource'
+    SocialAccountLite:
+      type: object
+      properties:
+        id: { type: integer }
+        provider: { type: string }
+        provider_account_id: { type: string }
+        name:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        is_active: { type: boolean }
+    MediaImportListResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                type: object
+                additionalProperties: true
+    CommentResource:
+      type: object
+      properties:
+        id: { type: integer }
+        social_account_id: { type: integer }
+        external_id:
+          type: string
+          nullable: true
+        content:
+          type: string
+          nullable: true
+        platform:
+          type: string
+        author_name:
+          type: string
+          nullable: true
+        author_avatar:
+          type: string
+          nullable: true
+        proxied_author_avatar:
+          type: string
+          nullable: true
+        is_reply_by_me: { type: boolean }
+        is_spam: { type: boolean }
+        is_read: { type: boolean }
+        attachment_url:
+          type: string
+          nullable: true
+        attachment_type:
+          type: string
+          nullable: true
+        all_replies:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        social_account:
+          oneOf:
+            - $ref: '#/components/schemas/SocialAccountLite'
+            - type: 'null'
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+    InboxListResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/CommentResource'
+            accounts:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  provider: { type: string }
+                  name:
+                    type: string
+                    nullable: true
+                  avatar:
+                    type: string
+                    nullable: true
+                  unread_count: { type: integer }
+            meta:
+              $ref: '#/components/schemas/PaginationMeta'
+    AiReplyRequest:
+      type: object
+      required: [content, platform]
+      properties:
+        content:
+          type: string
+          maxLength: 1000
+        platform:
+          type: string
+    AiReplyResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                reply:
+                  type: string
+                provider:
+                  type: string
+                  nullable: true
+                model:
+                  type: string
+                  nullable: true
+    ChatSendRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          nullable: true
+        attachment_url:
+          type: string
+          nullable: true
+        attachment_type:
+          type: string
+          nullable: true
+        reply_to_id:
+          type: integer
+          nullable: true
+    MessageResource:
+      type: object
+      properties:
+        id: { type: integer }
+        conversation_id: { type: integer }
+        external_id:
+          type: string
+          nullable: true
+        content:
+          type: string
+          nullable: true
+        attachment_url:
+          type: string
+          nullable: true
+        attachment_type:
+          type: string
+          nullable: true
+        type:
+          type: string
+          nullable: true
+        is_from_me: { type: boolean }
+        sent_at:
+          type: string
+          format: date-time
+          nullable: true
+        read_at:
+          type: string
+          format: date-time
+          nullable: true
+        delivered_at:
+          type: string
+          format: date-time
+          nullable: true
+        is_deleted: { type: boolean }
+        reply_to_id:
+          type: integer
+          nullable: true
+        is_auto_response: { type: boolean }
+        ai_confidence:
+          type: number
+          nullable: true
+        ai_model:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    ChatSendResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              $ref: '#/components/schemas/MessageResource'
+    LiveCapabilitiesResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            account_id:
+              type: integer
+              nullable: true
+            provider:
+              type: string
+              nullable: true
+            data:
+              type: object
+              additionalProperties:
+                $ref: '#/components/schemas/ProviderCapability'
+    ProviderCapability:
+      type: object
+      properties:
+        supported: { type: boolean }
+        chat_supported: { type: boolean }
+        ready: { type: boolean }
+        mode: { type: string }
+        requirements:
+          type: array
+          items: { type: string }
+        api_configured:
+          type: boolean
+          nullable: true
+        manual_rtmp:
+          type: object
+          nullable: true
+          properties:
+            has_credentials: { type: boolean }
+            live_server_url: { type: string }
+            live_share_url:
+              type: string
+              nullable: true
+    TikTokRtmpRequest:
+      type: object
+      required: [account_id, live_server_url, live_stream_key]
+      properties:
+        account_id: { type: integer }
+        live_server_url:
+          type: string
+          pattern: '^rtmps?:\\/\\/.*$'
+        live_stream_key: { type: string }
+        live_share_url:
+          type: string
+          nullable: true
+    TikTokRtmpResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            message: { type: string }
+            account:
+              type: object
+              additionalProperties: true
+            data:
+              type: object
+              properties:
+                account_id: { type: integer }
+                live_server_url: { type: string }
+                live_share_url:
+                  type: string
+                  nullable: true
+                has_stream_key: { type: boolean }
+                masked_stream_key: { type: string }
+    InvoiceResource:
+      type: object
+      additionalProperties: true
+    InvoiceListResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/InvoiceResource'
+            meta:
+              $ref: '#/components/schemas/PaginationMeta'
+    TransactionResource:
+      type: object
+      additionalProperties: true
+    TransactionListResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/TransactionResource'
+            meta:
+              $ref: '#/components/schemas/PaginationMeta'
+    AIConfigurationResource:
+      type: object
+      properties:
+        id:
+          type: integer
+          nullable: true
+        provider: { type: string }
+        display_name:
+          type: string
+          nullable: true
+        base_url:
+          type: string
+          nullable: true
+        selected_model:
+          type: string
+          nullable: true
+        is_active: { type: boolean }
+        is_custom: { type: boolean }
+        settings:
+          type: object
+          nullable: true
+          additionalProperties: true
+        api_key:
+          type: string
+          nullable: true
+        has_api_key: { type: boolean }
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          nullable: true
+    AISettingsIndexResponse:
+      type: object
+      required: [success, configurations, availableModels]
+      properties:
+        success:
+          type: boolean
+          example: true
+        configurations:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/AIConfigurationResource'
+        availableModels:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+    AISettingsUpdateRequest:
+      type: object
+      required: [provider]
+      properties:
+        provider: { type: string }
+        api_key:
+          type: string
+          nullable: true
+        base_url:
+          type: string
+          format: uri
+          nullable: true
+        display_name:
+          type: string
+          nullable: true
+        selected_model:
+          type: string
+          nullable: true
+        is_active:
+          type: boolean
+          nullable: true
+        is_custom:
+          type: boolean
+          nullable: true
+    AISettingsToggleRequest:
+      type: object
+      required: [provider, is_active]
+      properties:
+        provider: { type: string }
+        is_active: { type: boolean }
+    AISettingsToggleResponse:
+      type: object
+      required: [success, is_active]
+      properties:
+        success: { type: boolean }
+        is_active: { type: boolean }
+    AISettingsTestRequest:
+      type: object
+      required: [provider]
+      properties:
+        provider: { type: string }
+        api_key:
+          type: string
+          nullable: true
+        base_url:
+          type: string
+          format: uri
+          nullable: true
+    AISettingsTestSuccessResponse:
+      allOf:
+        - $ref: '#/components/schemas/SuccessEnvelope'
+        - type: object
+          properties:
+            data:
+              type: object
+              properties:
+                provider: { type: string }
+                message: { type: string }

@@ -1,0 +1,493 @@
+@import "tailwindcss";
+@import 'theme';
+@import 'variables';
+@import 'bootstrap/scss/bootstrap';
+@import 'cropperjs/dist/cropper.css';
+@import 'tom-select/dist/css/tom-select.bootstrap5.css';
+
+// Bootstrap Icons - Let Vite handle font paths
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+// Fix Tom Select Z-Index
+.ts-dropdown {
+    z-index: 3000 !important;
+}
+
+// -----------------------------
+// CSS Variables (Responsive Design)
+// -----------------------------
+:root {
+    /* Dimensions Defaults (Desktop) */
+    --sidebar-width: 260px;
+    --avatar-size-sidebar: 36px;
+
+    /* Spacing Defaults */
+    --spacing-sidebar-item-y: 0.35rem;
+    --spacing-sidebar-item-x: 1rem;
+    --spacing-sidebar-header-mb: 0.25rem;
+
+    /* Typography Defaults */
+    --font-size-sidebar: 1rem;
+    --font-size-sidebar-header: 0.7rem;
+    /* System/Maintenance Headers */
+    --font-size-sidebar-icon: 0.75rem;
+}
+
+/* Mobile Overrides */
+@media (max-width: 991.98px) {
+    :root {
+        --sidebar-width: 100%;
+
+        /* Smaller Mobile Dimensions */
+        --avatar-size-sidebar: 32px;
+
+        /* Tighter Spacing */
+        --spacing-sidebar-item-y: 0.35rem;
+        --spacing-sidebar-item-x: 0.75rem;
+        --spacing-sidebar-header-mb: 0.15rem;
+
+        /* Smaller Fonts */
+        --font-size-sidebar: 0.7rem;
+        --font-size-sidebar-header: 0.65rem;
+        --font-size-sidebar-icon: 0.75rem;
+        /* Slightly larger targets */
+    }
+
+}
+
+// -----------------------------
+// Global Styles
+// -----------------------------
+body {
+    font-family: $font-family-sans-serif;
+    color: var(--text-main);
+    background-color: var(--bg-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+    width: 100%;
+}
+
+html {
+    overflow-x: hidden;
+    width: 100%;
+}
+
+// -----------------------------
+// Typography
+// -----------------------------
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    font-weight: 700;
+}
+
+// -----------------------------
+// Utilities
+// -----------------------------
+.text-magenta {
+    color: $brand-magenta !important;
+}
+
+.bg-magenta {
+    background-color: $brand-vibrant !important;
+}
+
+// Global Color Overrides
+.text-primary {
+    color: $brand-vibrant !important;
+}
+
+a {
+    color: $brand-vibrant;
+    text-decoration: none;
+    transition: all 0.2s;
+
+    &:hover {
+        color: darken($brand-vibrant, 10%);
+        text-decoration: none;
+    }
+}
+
+// Fix Vuetify items potentially showing blue
+.v-list-item--active {
+    color: $brand-vibrant !important;
+    .v-list-item__overlay {
+        opacity: 0.12 !important;
+    }
+}
+
+// -----------------------------
+// Buttons
+// -----------------------------
+.btn {
+    font-weight: 600;
+    padding: 0.6rem 1.5rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+
+    &-primary {
+        background-color: var(--primary);
+        border-color: var(--primary);
+        color: white;
+
+        &:hover {
+            background-color: var(--primary-hover);
+            border-color: var(--primary-hover);
+            color: white;
+        }
+    }
+}
+
+// -----------------------------
+// Cards
+// -----------------------------
+.card {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-md);
+}
+
+// -----------------------------
+// Dashboard Layout
+// -----------------------------
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f8f9fa;
+    width: 100%;
+}
+
+.dashboard-sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--bg-body);
+    color: white;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.2s;
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+
+    .navbar-brand {
+        color: white !important;
+        font-weight: 800;
+        padding: 1.5rem;
+    }
+
+    /* Variable-based Sizing */
+    .sidebar-category {
+        font-size: var(--font-size-sidebar-header) !important;
+        margin-bottom: var(--spacing-sidebar-header-mb) !important;
+    }
+
+    .avatar-circle,
+    img.rounded-circle {
+        width: var(--avatar-size-sidebar) !important;
+        height: var(--avatar-size-sidebar) !important;
+    }
+}
+
+.dashboard-main {
+    flex: 1;
+    margin-left: 260px;
+    /* Fallback */
+    margin-left: var(--sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg-body);
+    width: 100%;
+
+    @media (max-width: 991.98px) {
+        margin-left: 0 !important;
+    }
+}
+
+.dashboard-topbar {
+    height: 70px;
+    background-color: var(--bg-body); // Midnight Magenta
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    padding: 0 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.dashboard-content {
+    padding: 1.5rem;
+}
+
+// -----------------------------
+// Sidebar Utilities
+// -----------------------------
+.dashboard-layout {
+    &.sidebar-closed {
+        .dashboard-sidebar {
+            width: 70px;
+            /* Reset specific variables for collapsed state if needed, or keep defaults */
+
+            .navbar-brand {
+                justify-content: center;
+                padding: 1rem 0 !important;
+
+                span {
+                    display: none;
+                }
+
+                img {
+                    margin-right: 0 !important;
+                }
+            }
+
+            .nav-link-dashboard {
+                justify-content: center;
+                padding: 0.3rem 0;
+
+                .nav-text,
+                .nav-badge,
+                .sidebar-category {
+                    display: none;
+                }
+
+                i {
+                    margin-right: 0;
+                    font-size: 1rem;
+                }
+            }
+
+            .user-avatar-area {
+                justify-content: center;
+                padding: 0.5rem !important;
+
+                .user-info-text {
+                    display: none;
+                }
+
+                img,
+                .avatar-circle {
+                    margin-right: 0 !important;
+                }
+            }
+
+            .sidebar-category {
+                display: none;
+            }
+        }
+
+        .dashboard-main {
+            margin-left: 70px;
+        }
+    }
+}
+
+.nav-link-dashboard {
+    color: #94a3b8;
+    padding: var(--spacing-sidebar-item-y) var(--spacing-sidebar-item-x);
+    /* Variable Padding */
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    transition: all 0.2s;
+    font-size: var(--font-size-sidebar);
+    /* Variable Font Size */
+
+    &:hover {
+        color: white;
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+
+    &.active {
+        color: white;
+        background-color: rgba(255, 255, 255, 0.1);
+        border-left: 3px solid $brand-magenta;
+    }
+
+    i {
+        font-size: var(--font-size-sidebar-icon);
+        margin-right: .5rem;
+    }
+}
+
+.card-dashboard {
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 1rem;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-sm);
+
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+}
+
+// -----------------------------
+// Mobile Optimization System
+// -----------------------------
+@media (max-width: 767.98px) {
+
+    /* 1. Typography & Inputs */
+    body {
+        font-size: 0.95rem;
+        /* Slight reduction from base */
+    }
+
+    /* Prevent iOS Auto-Zoom */
+    input.form-control,
+    select.form-select,
+    textarea.form-control {
+        font-size: 16px !important;
+    }
+
+    h1 {
+        font-size: 1.75rem;
+    }
+
+    h2 {
+        font-size: 1.5rem;
+    }
+
+    h3 {
+        font-size: 1.35rem;
+    }
+
+    h4 {
+        font-size: 1.2rem;
+    }
+
+    h5 {
+        font-size: 1.1rem;
+    }
+
+    /* 2. Layout & Grid */
+    .container,
+    .container-fluid {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    /* 2x2 Grid for Dashboard Stats instead of 1x1 */
+    .row-cols-mobile-2>* {
+        flex: 0 0 auto;
+        width: 50%;
+    }
+
+    /* 3. Touch Targets */
+    .btn {
+        min-height: 44px;
+        /* Thumb-friendly */
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-sm {
+        min-height: 32px;
+    }
+
+    /* 4. Mobile Cards (Table Transformation) */
+    .mobile-table-cards {
+        thead {
+            display: none;
+            /* Hide headers */
+        }
+
+        tbody,
+        tr,
+        td {
+            display: block;
+            width: 100%;
+        }
+
+        tr {
+            margin-bottom: 1rem;
+            background: #fff;
+            border-radius: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 1rem;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        td {
+            padding: 0.5rem 0;
+            border: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: right;
+
+            &:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+
+            /* Add label via data attribute if needed, otherwise rely on flex content */
+            &::before {
+                content: attr(data-label);
+                font-weight: 600;
+                color: #64748b;
+                text-transform: uppercase;
+                font-size: 0.7rem;
+                margin-right: 1rem;
+                text-align: left;
+            }
+        }
+    }
+}
+
+// -----------------------------
+// Mobile Optimizations
+// -----------------------------
+@media (max-width: 991.98px) {
+
+    // Sidebar Backdrop
+    .sidebar-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1050; // Below sidebar (1060)
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(2px);
+
+        &.show {
+            opacity: 1;
+            visibility: visible;
+        }
+    }
+
+    .dashboard-sidebar {
+        transform: translateX(-100%);
+        z-index: 1060; // Higher than bottom nav
+
+        &.show {
+            transform: translateX(0);
+        }
+    }
+
+
+}
+
+// Bottom Nav Styles (Global)
+// Bottom Nav Styles (Global)
+@import 'bottom-nav';
+
+@media (max-width: 767.98px) {
+    .dashboard-content {
+        padding: 1rem;
+        padding-bottom: 90px; // Space for bottom nav
+    }
+}

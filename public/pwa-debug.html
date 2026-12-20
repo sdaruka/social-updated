@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>PWA Debug</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: monospace;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+            line-height: 1.5;
+        }
+
+        .check {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #f44336;
+            font-weight: bold;
+        }
+
+        .warning {
+            color: #ff9800;
+            font-weight: bold;
+        }
+
+        pre {
+            background: #2a2a2a;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #0d6efd;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>PWA Diagnostic Tool v2</h1>
+    <div id="results"></div>
+    <button onclick="window.location.reload()">Refresh Page</button>
+
+    <script>
+        const results = document.getElementById('results');
+
+        function log(message, type = 'info') {
+            const p = document.createElement('p');
+            p.className = type;
+            p.innerText = message;
+            results.appendChild(p);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        async function checkPWA() {
+            // 1. Check Protocol
+            const isSecure = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+            log((isSecure ? '✓' : '✗') + ' Protocol: ' + window.location.protocol, isSecure ? 'check' : 'error');
+
+            // 2. Check Manifest
+            try {
+                const response = await fetch('/manifest.json');
+                if (response.ok) {
+                    const manifest = await response.json();
+
+                    if (response.headers.get('content-type').includes('application/manifest+json')) {
+                        log('✓ Manifest Content-Type is correct', 'check');
+                    } else {
+                        log('⚠ Manifest Content-Type is ' + response.headers.get('content-type'), 'warning');
+                    }
+
+                    log('✓ Manifest loaded successfully', 'check');
+                    log('  Name: ' + manifest.name);
+                    log('  Start URL: ' + manifest.start_url);
+                    log('  Scope: ' + (manifest.scope || 'undefined (default to ./)'));
+
+                    if (manifest.icons && manifest.icons.length > 0) {
+                        log('  Icons found: ' + manifest.icons.length, 'check');
+                        // Verify first icon
+                        const iconResp = await fetch(manifest.icons[0].src);
+                        if (iconResp.ok) {
+                            log('  ✓ Icon ' + manifest.icons[0].src + ' is accessible', 'check');
+                        } else {
+                            log('  ✗ Icon ' + manifest.icons[0].src + ' failed to load', 'error');
+                        }
+                    } else {
+                        log('  ✗ No icons found in manifest', 'error');
+                    }
+
+                } else {
+                    log('✗ Manifest failed to load: ' + response.status, 'error');
+                }
+            } catch (e) {
+                log('✗ Manifest fetch error: ' + e.message, 'error');
+            }
+
+            // 3. Check Service Worker
+            if ('serviceWorker' in navigator) {
+                log('✓ Service Worker API supported', 'check');
+
+                try {
+                    const registration = await navigator.serviceWorker.getRegistration();
+
+                    if (registration) {
+                        log('✓ Service Worker REGISTERED', 'check');
+                        log('  Scope: ' + registration.scope);
+                        log('  State: ' + (registration.active ? registration.active.state : 'installing/waiting'));
+
+                        // Check if scope is correct
+                        const expectedScope = window.location.origin + '/';
+                        if (registration.scope === expectedScope) {
+                            log('  ✓ Scope is correct (' + expectedScope + ')', 'check');
+                        } else {
+                            log('  ⚠ Scope mismatch! Expected ' + expectedScope + ' but got ' + registration.scope, 'warning');
+                        }
+
+                        // Check if controlled
+                        if (navigator.serviceWorker.controller) {
+                            log('✓ Page is CONTROLLED by Service Worker', 'check');
+                        } else {
+                            log('⚠ Page is NOT controlled yet. A hard refresh is required.', 'warning');
+                        }
+
+                    } else {
+                        log('⚠ Service Worker NOT registered', 'error');
+                        log('Attempting manual registration now...', 'warning');
+                        try {
+                            const reg = await navigator.serviceWorker.register('/build/sw.js', { scope: '/' });
+                            log('✓ Manual registration successful during check: ' + reg.scope, 'check');
+                            log('Please refresh the page now.', 'warning');
+                        } catch (err) {
+                            log('✗ Manual registration failed: ' + err.message, 'error');
+                        }
+                    }
+                } catch (e) {
+                    log('✗ Service Worker check error: ' + e.message, 'error');
+                }
+            } else {
+                log('✗ Service Worker API not supported', 'error');
+            }
+
+            // 4. Install Prompt Listener
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                log('✓ beforeinstallprompt event FIRED!', 'check');
+                log('>>> PWA IS INSTALLABLE! <<<', 'check');
+            });
+
+            // 5. Installed Check
+            if (window.matchMedia('(display-mode: standalone)').matches) {
+                log('ℹ App is already running in standalone mode', 'info');
+            }
+        }
+
+        checkPWA();
+    </script>
+</body>
+
+</html>

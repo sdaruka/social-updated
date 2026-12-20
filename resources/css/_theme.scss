@@ -1,0 +1,115 @@
+/* 
+   Social SaaS - Design Tokens 
+   Theme: Midnight Magenta & Cyber Pink (High-Fidelity)
+*/
+
+:root {
+    /* Base Palette - Midnight Magenta (Primary Dark) */
+    --color-dark-50: #1a001c;
+    --color-dark-100: #160018;
+    --color-dark-200: #140016;
+    --color-dark-300: #120014;
+    --color-dark-400: #110012;
+    /* Core Brand Dark */
+    --color-dark-500: #0f0010;
+    --color-dark-600: #0d000e;
+    --color-dark-700: #0a000b;
+    --color-dark-800: #050005;
+    --color-dark-900: #000000;
+
+    /* Accent Palette - Vibrant Pink (Action Color) */
+    --color-accent-50: #fff0f7;
+    --color-accent-100: #ffe1f0;
+    --color-accent-200: #ffc2e1;
+    --color-accent-300: #ff94c9;
+    --color-accent-400: #f652a0;
+    --color-accent-500: #e0006c;
+    /* Core Action Color */
+    --color-accent-600: #c2005d;
+    --color-accent-700: #a1004d;
+    --color-accent-800: #81003f;
+    --color-accent-900: #6b0036;
+
+    /* Semantic Aliases */
+    --primary: var(--color-accent-500);
+    --primary-hover: var(--color-accent-600);
+    --primary-light: var(--color-accent-100);
+    --primary-surface: var(--color-accent-50);
+
+    /* Backgrounds - Default to DARK */
+    --bg-body: var(--color-dark-400);
+    --bg-surface: var(--color-dark-300);
+    --bg-card: var(--color-dark-200);
+    --bg-sidebar: var(--color-dark-400);
+
+    /* Typography Colors - High Contrast for Dark Mode */
+    --text-main: #ffffff;
+    --text-secondary: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-on-dark: #ffffff;
+
+    /* Status Colors */
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --info: #3b82f6;
+
+    /* Borders & Shadows */
+    --border-color: rgba(255, 255, 255, 0.1);
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.5);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.6), 0 4px 6px -4px rgb(0 0 0 / 0.6);
+
+    /* Typography */
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+
+    /* Layout */
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --radius-xl: 1.5rem;
+}
+
+/* Ensure body respects global variables */
+body {
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Subtle Utility Backgrounds for Dark Theme */
+.bg-primary-subtle {
+    background-color: rgba(224, 0, 108, 0.1) !important;
+    color: #e0006c !important;
+}
+
+.bg-success-subtle {
+    background-color: rgba(16, 185, 129, 0.1) !important;
+    color: #10b981 !important;
+}
+
+.bg-warning-subtle {
+    background-color: rgba(245, 158, 11, 0.1) !important;
+    color: #f59e0b !important;
+}
+
+.bg-danger-subtle {
+    background-color: rgba(239, 68, 68, 0.1) !important;
+    color: #ef4444 !important;
+}
+
+.bg-info-subtle {
+    background-color: rgba(59, 130, 246, 0.1) !important;
+    color: #3b82f6 !important;
+}
+
+.bg-white-subtle {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: #ffffff !important;
+}
+
+/* Reveal Animation */
+.reveal {
+    opacity: 1;
+    /* Default to visible for now */
+}

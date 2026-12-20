@@ -1,0 +1,36 @@
+// Brand Colors (Midnight Magenta System)
+$brand-dark: #110012; // Midnight Magenta (Primary Bg)
+$brand-vibrant: #e0006c; // Cyber Pink (Action Color)
+$brand-light-dark: #1a001c; // Surface color
+
+$primary: $brand-vibrant;
+$secondary: $brand-dark;
+$light: #F8FAFC;
+$dark: $brand-dark;
+
+// Legacy Aliases (to prevent breakage)
+$brand-magenta: $brand-dark;
+$brand-accent: $brand-vibrant;
+$text-dark: #FFFFFF; // Force white text for dark theme
+$text-muted: #94A3B8;
+$text-light: #64748B;
+$gray-50: #0f0010; // Dark background instead of light grey
+
+// Modern Grays (Tailwind-style)
+$gray-500: #64748B;
+$gray-900: #0F172A;
+
+// Bootstrap Overrides
+$body-bg: $brand-dark;
+$body-color: #FFFFFF;
+$card-bg: $brand-light-dark;
+$card-cap-bg: rgba(255, 255, 255, 0.03);
+$border-color: rgba(255, 255, 255, 0.1);
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, sans-serif;
+
+// Enable rounded corners
+$enable-rounded: true;
+$border-radius: 0.75rem;
+$border-radius-lg: 1.25rem;
+$border-radius-sm: 0.5rem;

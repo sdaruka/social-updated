@@ -1,0 +1,73 @@
+// Bottom Nav Styles (Global)
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100% !important;
+    height: 70px;
+    background: #ffffff;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.05);
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-around;
+    align-items: center;
+    z-index: 1050;
+    padding-bottom: env(safe-area-inset-bottom);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #94a3b8;
+        font-size: 10px;
+        font-weight: 600;
+        transition: all 0.2s;
+        width: 60px;
+
+        i {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+            transition: all 0.2s;
+        }
+
+        &.active {
+            color: #d63384; // $brand-magenta
+
+            i {
+                transform: translateY(-2px);
+            }
+        }
+    }
+
+    .nav-item-create-wrapper {
+        position: relative;
+        top: -25px; // Float above
+
+        .nav-item-create {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #d63384, #a3145b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 8px 20px rgba(214, 51, 132, 0.4);
+            border: 4px solid white; // Cutout effect
+            transition: transform 0.2s;
+
+            i {
+                font-size: 1.8rem;
+            }
+
+            &:active {
+                transform: scale(0.95);
+            }
+        }
+    }
+}

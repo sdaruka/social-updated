@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SocialBhumis SaaS Platform - Documentation</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 20px; background-color: #f9fafb; }
+        h1, h2, h3 { color: #111827; }
+        .header { text-align: center; padding: 40px 0; border-bottom: 1px solid #e5e7eb; margin-bottom: 40px; }
+        .section { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; color: #db2777; }
+        pre { background: #1f2937; color: #f3f4f6; padding: 15px; border-radius: 8px; overflow-x: auto; }
+        .alert { padding: 15px; border-radius: 6px; margin: 20px 0; border-left: 4px solid; }
+        .alert-info { background: #eff6ff; border-left-color: #3b82f6; color: #1e3a8a; }
+        .alert-warning { background: #fffbeb; border-left-color: #f59e0b; color: #92400e; }
+        ul, ol { padding-left: 20px; margin-bottom: 15px; }
+        li { margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>SocialBhumis SaaS Platform</h1>
+        <p>Comprehensive Social Media Management & Automations</p>
+        <p><strong>Version:</strong> 2.0 | <strong>Created:</strong> 2026</p>
+    </div>
+
+    <div class="section" id="introduction">
+        <h2>1. Introduction</h2>
+        <p>Thank you for purchasing SocialBhumis! This powerful SaaS platform allows you (and your users) to manage multiple social media accounts, automatically generate AI content, schedule posts, and even reply to customers automatically.</p>
+        <p>This document will guide you through the process of installing the software on your server.</p>
+    </div>
+
+    <div class="section" id="requirements">
+        <h2>2. Server Requirements</h2>
+        <p>Before proceeding with the installation, ensure your server meets the following requirements. <strong>We highly recommend using a VPS (Ubuntu 20.04/22.04) or a dedicated server. Shared hosting is possible but may face timeout limits.</strong></p>
+        <ul>
+            <li><strong>PHP:</strong> >= 8.2.0</li>
+            <li><strong>Database:</strong> MySQL 8.0+ or MariaDB 10.4+</li>
+            <li><strong>Web Server:</strong> Nginx or Apache with mod_rewrite enabled</li>
+            <li><strong>PHP Extensions:</strong> OpenSSL, PDO, Mbstring, Tokenizer, XML, Ctype, JSON, cURL, ZIP, GD or Imagick</li>
+            <li><strong>Additional:</strong> Node.js (for compiling assets if editing), Composer</li>
+        </ul>
+    </div>
+
+    <div class="section" id="installation">
+        <h2>3. Installation Wizard (Web Setup)</h2>
+        <p>We have built-in a very simple Web Setup Wizard to get you started in minutes.</p>
+        
+        <ol>
+            <li>Upload the zip file to your server's web root directory (e.g., <code>public_html</code> or <code>/var/www/html</code>).</li>
+            <li>Extract the archive.</li>
+            <li>Point your domain's Document Root to the <code>public/</code> folder inside the extracted directory.</li>
+            <li>Set the appropriate folder permissions:
+                <ul>
+                    <li><code>storage/</code> and all its subfolders must be writable (775 or 777).</li>
+                    <li><code>bootstrap/cache/</code> must be writable.</li>
+                    <li>The root directory must be writable briefly so the installer can create the <code>.env</code> file.</li>
+                </ul>
+            </li>
+            <li>Open your web browser and navigate to your domain (e.g., <code>https://yourdomain.com</code>). Because the system is not installed, it will automatically redirect you to <code>/install</code>.</li>
+            <li>Follow the on-screen instructions:
+                <ul>
+                    <li><strong>Step 1:</strong> Verify server requirements.</li>
+                    <li><strong>Step 2:</strong> Verify folder permissions.</li>
+                    <li><strong>Step 3 (License):</strong> You can either enter your License Code (received via email) or click <strong>"Start 14-Day Free Trial"</strong> to test the platform immediately.</li>
+                    <li><strong>Step 4:</strong> Enter your database credentials (Host, Database Name, Username, Password).</li>
+                    <li><strong>Step 5:</strong> Click "Migrate" to build the database tables.</li>
+                    <li><strong>Step 6:</strong> Create your Super Admin account.</li>
+                </ul>
+            </li>
+        </ol>
+        
+        <div class="alert alert-info">
+            <strong>14-Day Free Trial:</strong> 
+            The trial allows full access to the Standard license features for 14 days. Once it expires, you will be prompted to enter a valid License Code to continue using the software.
+        </div>
+    </div>
+
+    <div class="section" id="cron">
+        <h2>4. Cron Jobs (CRITICAL)</h2>
+        <div class="alert alert-warning">
+            <strong>CRITICAL STEP:</strong> SocialBhumis relies heavily on background tasks to publish scheduled posts, sync social media comments, and generate AI content. If you do not configure the Cron Job, scheduled publishing <strong>will not work</strong>.
+        </div>
+        
+        <p>You must add a cron job to your server (via cPanel, Plesk, or terminal) that runs every single minute.</p>
+        
+        <h3>Command to add to crontab:</h3>
+        <pre>* * * * * cd /path-to-your-project && php artisan schedule:run >> /dev/null 2>&1</pre>
+        <p><em>Replace <code>/path-to-your-project</code> with the absolute path to your installation directory.</em></p>
+    </div>
+
+    <div class="section" id="queues">
+        <h2>5. Queue Workers (Horizon)</h2>
+        <p>For high-performance environments, we strongly recommend running Laravel Horizon using Supervisor instead of relying solely on the Cron job, as it processes video uploads and AI generation much faster.</p>
+        <p>If you are on a VPS, configure Supervisor to run:</p>
+        <pre>php artisan horizon</pre>
+        <p>The web installer automatically sets up a fallback mechanism that attempts to keep Horizon running via the cron job, which is useful for shared hosting environments.</p>
+    </div>
+
+    <div class="section" id="support">
+        <h2>6. Support & Feedback</h2>
+        <p>If you encounter any issues not covered in this documentation, please reach out to us via the Envato support tab.</p>
+    </div>
+
+</body>
+</html>

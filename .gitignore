@@ -2,7 +2,21 @@
 /public/build
 /public/hot
 /public/storage
+/public/error_log
+/bot/upload/
+/bot/upload_caster/
+/bot/**/*.zip
+/bot/**/*.tar.gz
 /storage/*.key
+/storage/app/private/
+/storage/app/geoip/*.mmdb
+/storage/app/public/*
+!/storage/app/public/.gitignore
+/database/*.sqlite
+/database/*.sqlite-journal
+/database/maxmind/*.mmdb
+/bootstrap/cache/*.php
+/bootstrap/cache/*.tmp
 /vendor
 .env
 .env.backup
@@ -17,4 +31,3 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
-
